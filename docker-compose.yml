@@ -1,0 +1,30 @@
+services:
+  glm2api:
+    image: ghcr.io/dijiaozhibei-top/glm2api:latest
+    container_name: glm2api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8000
+      # --- 日志 ---
+      LOG_LEVEL: INFO
+      DEBUG_DUMP_ALL: "false"
+      # --- 上游 GLM 配置 ---
+      # 方式一：单账号（直接填 refresh_token）
+      GLM_REFRESH_TOKEN: ""
+      # 方式二：多账号（挂载 token.txt，路径为容器内的 /app/data/token.txt）
+      GLM_TOKEN_FILE: /app/data/token.txt
+      # 游客模式（设 true 可免 token，但限流）
+      GLM_USE_GUEST_REFRESH_TOKEN: "false"
+      # --- 可选 ---
+      # 服务鉴权（打开后客户端需传 Authorization: Bearer xxx）
+      SERVER_API_KEYS: ""
+      # 并发数（默认 100，风控严可调低）
+      GLM_MAX_CONCURRENCY: 3
+    volumes:
+      # 挂载 .env 中 GLM_REFRESH_TOKEN 被自动写回时生效
+      - ./token.txt:/app/data/token.txt:rw
+      # 如需保留调试日志，可挂载下面的目录
+      # - ./log:/app/log
